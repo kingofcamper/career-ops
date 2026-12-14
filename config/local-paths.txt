@@ -1,0 +1,6 @@
+# local-paths.txt: files this fork owns that upstream career-ops does not ship.
+# update-system.mjs never writes them, and validate-system-paths-coverage.mjs
+# accepts them. Format: config/local-paths.example.txt.
+
+# Emails new job postings after each scan (Coolify Scheduled Task / cron).
+notify-jobs.mjs

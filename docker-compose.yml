@@ -15,6 +15,9 @@ services:
     volumes:
       - .:/app
       - career-ops-node-modules:/app/node_modules
+      # Personal data (CV, profile, portals.yml, data/, reports/, output/...)
+      # lives in this persistent volume, so a redeploy can replace /app safely.
+      - career-data:/career-data
     environment:
       - NODE_ENV=development
       - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
@@ -22,6 +25,15 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      # career-ops reads and writes every user-layer file under this data root
+      # (README → "External Data Directory"). Set it to /app to keep the old
+      # behaviour of storing data inside the project folder.
+      - CAREER_OPS_ROOT=${CAREER_OPS_ROOT:-/career-data}
+      # Job-alert emails from notify-jobs.mjs. Fill these in under the app's
+      # Environment Variables in Coolify (or in .env for a local checkout).
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - NOTIFY_TO=${NOTIFY_TO:-}
+      - NOTIFY_FROM=${NOTIFY_FROM:-}
     # Chromium needs a larger /dev/shm than the default 64M.
     shm_size: "1gb"
     # Dashboard TUI is interactive; expose nothing by default but allow `-it`.
@@ -31,3 +43,4 @@ services:
 
 volumes:
   career-ops-node-modules:
+  career-data:
