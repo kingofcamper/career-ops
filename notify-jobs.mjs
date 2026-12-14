@@ -48,7 +48,7 @@
 
 import { spawnSync } from 'node:child_process';
 import {
-  closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync,
+  closeSync, existsSync, mkdirSync, openSync, readFileSync,
   statSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { hostname } from 'node:os';
@@ -56,6 +56,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getCodeRoot, getDataRoot, resolvePipelinePath } from './path-resolver.mjs';
 import { entryPosting, entryUrl, pipelineEntries } from './lib/pipeline-md.mjs';
+import { renameSyncWithRetry } from './lib/rename-retry.mjs';
 
 const FLAGS = ['--dry-run', '--no-scan', '--mark-seen', '--test-email', '--help', '-h'];
 const args = new Set(process.argv.slice(2));
@@ -185,8 +186,8 @@ function saveState(urls) {
   mkdirSync(path.dirname(STATE), { recursive: true });
   const tmp = `${STATE}.${process.pid}.tmp`;
   const doc = { version: 1, updated: new Date().toISOString(), emailed: [...urls] };
-  writeFileSync(tmp, `${JSON.stringify(doc, null, 2)}\n`);
-  renameSync(tmp, STATE);
+  writeFileSync(tmp, `${JSON.stringify(doc, null, 2)}\n`, { flush: true });
+  renameSyncWithRetry(tmp, STATE);
 }
 
 // ── Step 3: build and send the email
