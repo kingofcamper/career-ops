@@ -319,3 +319,7 @@ web/out/
 # Regenerate with `npm run harvest:buildlist`.
 buildlist-*.yml
 buildlist-*.yml.progress.json
+
+# Fork-local: track the list of files this fork owns (see
+# config/local-paths.example.txt). Must stay after the ignore rule above.
+!config/local-paths.txt
